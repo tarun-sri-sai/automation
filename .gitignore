@@ -32,5 +32,4 @@ msft_todo_credential.json
 temp/
 
 # ignore environment variables
-.env*
-!.env*.example
+.env
