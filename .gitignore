@@ -30,5 +30,4 @@ logs/
 temp/
 
 # ignore environment variables
-.env*
-!.env*.example
+.env
