@@ -8,10 +8,10 @@ class BranchProtections(ABC):
 
     def verify(self):
         with ThreadPoolExecutor() as executor:
-            executor.map(
+            list(executor.map(
                 self._verify_repo,
                 [repo["full_name"] for repo in self._repos.get()]
-            )
+            ))
 
     @abstractmethod
     def _verify_repo(self, repo):
