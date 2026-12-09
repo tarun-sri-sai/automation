@@ -4,8 +4,8 @@ from lib.forge.branch_protections import BranchProtections
 
 class GiteaBranchProtections(BranchProtections):
     def __init__(self, client, repos):
+        super().__init__(repos)
         self._client = client
-        self._repos = repos
 
     def _get(self, repo):
         url = f"/api/v1/repos/{repo}/branch_protections"
@@ -72,6 +72,3 @@ class GiteaBranchProtections(BranchProtections):
                 f"{set(check_lists.keys()) - verified}"
             )
 
-    def verify(self):
-        for repo in self._repos.get():
-            self._verify_repo(repo["full_name"])
