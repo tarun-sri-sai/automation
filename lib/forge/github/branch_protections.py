@@ -5,8 +5,8 @@ import logging
 
 class GithubBranchProtections(BranchProtections):
     def __init__(self, client, repos):
+        super().__init__(repos)
         self._client = client
-        self._repos = repos
 
     def _get(self, repo):
         url = f"/graphql"
@@ -161,7 +161,3 @@ class GithubBranchProtections(BranchProtections):
                 f"[{repo}] required branch protections not found: "
                 f"{set(check_lists.keys()) - verified}"
             )
-
-    def verify(self):
-        for repo in self._repos.get():
-            self._verify_repo(repo["full_name"])
