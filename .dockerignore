@@ -32,3 +32,6 @@ temp/
 # ignore environment variables
 .env*
 !.env*.example
+
+# always ignore .git directory
+.git
