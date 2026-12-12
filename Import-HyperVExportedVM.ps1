@@ -11,7 +11,8 @@
 
 .PARAMETER DestPath
     Root destination folder where the VM files will be placed.
-    Subfolders "Virtual Machines" and "Virtual Hard Disks" will be created under this path.
+    Configuration, snapshot, and smart paging files use "Virtual Machines";
+    virtual disks use "Virtual Hard Disks" under this path.
 
 .EXAMPLE
     .\Import-HyperVExportedVM.ps1 -ExportPath "C:\Exported VMs\MyVM\Virtual Machines\{GUID}.vmcx" -NewName "NewVM01" -DestPath "C:\HyperV"
@@ -35,7 +36,7 @@ try {
     $newVhdPath = Join-Path $vhdxPath $newVhdName
 
     Write-Host "Importing VM from: $ExportPath"
-    $vm = Import-VM -Path $ExportPath -Copy -GenerateNewId -VirtualMachinePath $vmPath -VhdDestinationPath $vhdxPath
+    $vm = Import-VM -Path $ExportPath -Copy -GenerateNewId -VirtualMachinePath $vmPath -SnapshotFilePath $vmPath -SmartPagingFilePath $vmPath -VhdDestinationPath $vhdxPath
 
     Write-Host "Renaming VM to: $NewName"
     Rename-VM -VM $vm -NewName $NewName
