@@ -4,6 +4,7 @@ function Write-LogMessage {
         [string] $LogPath,
 
         [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
         [string] $Message,
 
         [int] $Level = 4
