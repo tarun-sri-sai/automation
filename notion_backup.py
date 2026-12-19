@@ -11,8 +11,6 @@ PAGE_SIZE = 100
 RATE_LIMIT_SLEEP = 30
 MAX_RETRIES = 3
 
-blocks_seen = set()
-
 
 def _bar(iterable, **kwargs):
     return tqdm(iterable, file=sys.stderr, disable=None, **kwargs)
@@ -35,24 +33,30 @@ class NotionClient:
         retry_count = 0
         while True:
             r = requests.request(
-                method, url, headers=self._headers, **kwargs
+                method, url, headers=self._headers, timeout=(10, 60), **kwargs
             )
+
             if r.status_code == 429:
-                wait_secs = int(r.headers.get("Retry-After"))
+                wait_secs = int(r.headers.get("Retry-After") or 1)
                 _log(f"WARN\trate limited on {url}, waiting {wait_secs}s")
                 time.sleep(wait_secs)
                 continue
 
-            if not (200 <= r.status_code < 300):
-                _log(f"ERROR\t[{retry_count}] {url} response: {r.text}")
+            if 200 <= r.status_code < 300:
+                return r.json()
 
-                retry_count += 1
-                if retry_count == MAX_RETRIES:
-                    sys.exit(1)
+            _log(
+                f"ERROR\t[{retry_count + 1}/{MAX_RETRIES}] {url} "
+                f"status={r.status_code} response: {r.text}"
+            )
 
-                time.sleep(RATE_LIMIT_SLEEP)
+            if r.status_code < 500:
+                raise RuntimeError(f"{url} returned {r.status_code}: {r.text}")
 
-            return r.json()
+            retry_count += 1
+            if retry_count >= MAX_RETRIES:
+                raise RuntimeError(f"{url} failed after {MAX_RETRIES} retries")
+            time.sleep(RATE_LIMIT_SLEEP)
 
     def _search_all(self):
         results = []
@@ -77,8 +81,9 @@ class NotionClient:
 
         prevs = (prevs or 0) + 1
 
-        if block_id in blocks_seen:
+        if block_id in self._blocks_seen:
             _log(f"WARN\tduplicate request for {block_id}")
+        self._blocks_seen.add(block_id)
 
         blocks = []
         payload = {"page_size": PAGE_SIZE}
