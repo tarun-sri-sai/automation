@@ -2,13 +2,14 @@ import json
 import logging
 import pickle
 import threading
+from abc import ABC, abstractmethod
 from google_auth_oauthlib.flow import InstalledAppFlow
 from google.auth.transport.requests import Request
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
-class Google:
+class Google(ABC):
     def __init__(self, client_id, client_secret, project_id):
         self._client_id = client_id
         self._client_secret = client_secret
@@ -17,26 +18,26 @@ class Google:
         self._creds = None
         self._creds_lock = threading.Lock()
 
+    @abstractmethod
     def _scopes(self):
-        logging.error("child class must implement _scopes")
-        raise NotImplementedError
+        pass
 
+    @abstractmethod
     def _token_cache(self):
-        logging.error("child class must implement _token_cache")
-        raise NotImplementedError
+        pass
 
+    @abstractmethod
     def _cred_file_web_contents(self):
-        logging.error("child class must implement _cred_file_web_contents")
-        raise NotImplementedError
+        pass
 
     def __repr__(self):
         return (
             f"GoogleContext(project_id={self._project_id})"
         )
 
+    @abstractmethod
     def _get_client(self):
-        logging.error("child class must implement _get_client")
-        raise NotImplementedError
+        pass
 
     @property
     def creds(self):
