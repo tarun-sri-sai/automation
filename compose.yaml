@@ -1,9 +1,7 @@
 services:
   dev:
     command: bash
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/tarun-sri-sai/automation:latest
     volumes:
       - ${PWD}:/app
     working_dir: /app
